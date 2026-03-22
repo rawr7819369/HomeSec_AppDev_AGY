@@ -113,7 +113,7 @@ class _ShieldLogoPainter extends CustomPainter {
       ..color = AppColors.accentTeal
       ..style = PaintingStyle.fill;
 
-    final bladeCount = 6;
+    const bladeCount = 6;
     final bladeRadius = w * 0.22;
     final bladeWidth = w * 0.12;
     final apertureCy = cy * 1.05;

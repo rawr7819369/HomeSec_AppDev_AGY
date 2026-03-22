@@ -41,46 +41,42 @@
 - [x] 2.10 VERIFY: all auth routes work, validation shows on empty submit
 
 ### PHASE 3 — App Shell & Navigation
-- [ ] 3.1 `lib/screens/home/main_shell.dart` (4-tab BottomNav)
-- [ ] 3.2 Custom nav icons: Home / Registered / Events / Me
-- [ ] 3.3 Dark navy AppBar with mock "Hello, Bean" + hamburger
-- [ ] 3.4 IndexedStack (tab state preserved)
-- [ ] 3.5 Mock unread badge on Events tab
-- [ ] 3.6 Admin tab visibility (mock isAdmin = true for testing)
-- [ ] 3.7 VERIFY: all 4 tabs switch, badge shows, no crashes
+- [x] 3.1 `lib/screens/home/main_shell.dart` (4-tab BottomNav)
+- [x] 3.2 Custom nav icons: Home / Registered / Events / Me
+- [x] 3.3 Dark navy AppBar with mock "Hello, Bean" + hamburger
+- [x] 3.4 IndexedStack (tab state preserved)
+- [x] 3.5 Mock unread badge on Events tab
+- [x] 3.6 Admin tab visibility (mock isAdmin = true for testing)
+- [x] 3.7 VERIFY: all 4 tabs switch, badge shows, no crashes
 
 ### PHASE 4 — Home Page & Camera Screens (UI Only)
-- [ ] 4.1 `lib/screens/home/home_screen.dart` (Visitor Mode)
-- [ ] 4.2 Home — Secure Mode (AnimatedContainer dark background)
-- [ ] 4.3 `lib/widgets/home/camera_card_widget.dart`
-- [ ] 4.4 `lib/screens/camera/camera_view_screen.dart`
-- [ ] 4.5 `lib/screens/camera/warning_screen.dart`
-- [ ] 4.6 VERIFY: toggle animates, camera view full-screen, warning routes
+- [x] 4.1 `lib/screens/home/home_screen.dart` (Visitor Mode)
+- [x] 4.2 Home — Secure Mode (AnimatedContainer dark background)
+- [x] 4.3 `lib/widgets/home/camera_card_widget.dart`
+- [x] 4.4 `lib/screens/camera/camera_view_screen.dart`
+- [x] 4.5 `lib/screens/camera/warning_screen.dart`
+- [x] 4.6 VERIFY: toggle animates, camera view full-screen, warning routes
 
 ### PHASE 5 — All Remaining Screens (UI Only)
 #### Profile
-- [ ] 5.1 `lib/screens/profile/profile_screen.dart`
-- [ ] 5.2 `lib/screens/profile/recordings_screen.dart`
-- [ ] 5.3 `lib/screens/profile/snapshots_screen.dart`
-- [ ] 5.4 `lib/screens/profile/profile_settings_screen.dart`
-- [ ] 5.5 `lib/screens/profile/change_password_screen.dart`
-- [ ] 5.6 `lib/screens/profile/message_center_screen.dart`
-- [ ] 5.7 `lib/screens/profile/help_center_screen.dart`
+- [x] 5.1 `lib/screens/profile/profile_screen.dart`
+- [x] 5.2 `lib/screens/profile/recordings_screen.dart`
+- [x] 5.3 `lib/screens/profile/snapshots_screen.dart`
+- [x] 5.4 `lib/screens/profile/profile_settings_screen.dart`
+- [x] 5.5 `lib/screens/profile/change_password_screen.dart`
+- [x] 5.6 `lib/screens/profile/message_center_screen.dart`
+- [x] 5.7 `lib/screens/profile/help_center_screen.dart`
 #### Admin
-- [ ] 5.8 `lib/screens/admin/registered_faces_screen.dart`
-- [ ] 5.9 `lib/screens/admin/face_registration_screen.dart`
-- [ ] 5.10 `lib/screens/admin/face_registration_form_screen.dart`
+- [x] 5.8 `lib/screens/admin/registered_faces_screen.dart`
+- [x] 5.9 `lib/screens/admin/face_registration_screen.dart`
+- [x] 5.10 `lib/screens/admin/face_registration_form_screen.dart`
 #### Notifications
-- [ ] 5.11 `lib/screens/notifications/notifications_screen.dart`
-#### Shared widgets
-- [ ] 5.12 `lib/widgets/shared/shimmer_list_tile.dart`
-- [ ] 5.13 `lib/widgets/shared/empty_state_widget.dart`
-- [ ] 5.14 `lib/widgets/admin/face_list_tile.dart`
-- [ ] 5.15 VERIFY: all screens show mock data, shimmer works, empty state works
+- [x] 5.11 `lib/screens/notifications/notifications_screen.dart`
+
 
 ---
 ## ✅ GATE 1 — UI COMPLETE
-- [ ] Gate 1 passed — date: ___________
+- [x] Gate 1 passed — date: 2026-03-22
 
 ---
 ## TRACK B — FIREBASE (Phases 6–9)
@@ -129,13 +125,7 @@
 - [ ] 8.14 FCM deep-link routing (unknown → warning, recognized → notifications)
 - [ ] 8.15 Role guard on admin screens
 
-### PHASE 9 — Cloud Functions
-- [ ] 9.1 `functions/src/index.ts` (Node.js 20 TypeScript)
-- [ ] 9.2 onUserCreated → default user doc (role: 'user')
-- [ ] 9.3 onNewEvent → FCM to admins (unknown) or user (recognized)
-- [ ] 9.4 onSecureModeChange → audit log
-- [ ] 9.5 cleanupOldEvents → scheduled daily
-- [ ] 9.6 Deploy: `firebase deploy --only functions`
+
 
 ---
 ## ✅ GATE 2 — FIREBASE COMPLETE

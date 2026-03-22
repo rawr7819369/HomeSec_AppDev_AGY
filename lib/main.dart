@@ -4,8 +4,8 @@ import 'constants/app_theme.dart';
 import 'utils/router.dart';
 
 void main() {
-  // Disable runtime font fetching — fonts must be bundled
-  GoogleFonts.config.allowRuntimeFetching = false;
+  // Allow runtime font fetching for development
+  GoogleFonts.config.allowRuntimeFetching = true;
   runApp(const HomesecApp());
 }
 
