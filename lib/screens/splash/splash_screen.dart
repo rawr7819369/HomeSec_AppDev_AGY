@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
 import '../../widgets/common/homesec_logo.dart';
 import '../../utils/router.dart';
 
-/// Splash screen — animated logo then navigates to Welcome after 2.5s.
+/// Splash screen — animated logo then checks auth state.
+/// If logged in → home, otherwise → welcome.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -18,7 +20,11 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        Navigator.pushReplacementNamed(context, AppRouter.welcome);
+        final user = FirebaseAuth.instance.currentUser;
+        Navigator.pushReplacementNamed(
+          context,
+          user != null ? AppRouter.home : AppRouter.welcome,
+        );
       }
     });
   }

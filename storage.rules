@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Face images — auth can read, admin can write
+    match /faces/{faceId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Snapshots — auth can read/write
+    match /snapshots/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Profile avatars — owner can write, auth can read
+    match /profiles/{uid}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == uid;
+    }
+
+    // Recordings — owner only
+    match /recordings/{uid}/{allPaths=**} {
+      allow read, write: if request.auth.uid == uid;
+    }
+  }
+}

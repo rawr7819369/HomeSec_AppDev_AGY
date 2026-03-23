@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
+import '../../providers/device_provider.dart';
 import '../../utils/router.dart';
 
 /// Camera View Screen — full live camera feed with controls.
-/// Matches Figma: "Live Camera" AppBar → LIVE+REC indicators → camera feed
-/// → speaker/mic/fullscreen buttons → "Unknown Face Detected" warning.
+/// Uses DeviceProvider for MJPEG stream URL and alarm trigger.
 class CameraViewScreen extends StatefulWidget {
   const CameraViewScreen({super.key});
 
@@ -14,10 +15,11 @@ class CameraViewScreen extends StatefulWidget {
 }
 
 class _CameraViewScreenState extends State<CameraViewScreen> {
-  bool _showWarning = true; // demo: show unknown face warning
-
   @override
   Widget build(BuildContext context) {
+    final deviceProv = context.watch<DeviceProvider>();
+    final ipAddress = deviceProv.device?.ipAddress;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -43,14 +45,16 @@ class _CameraViewScreenState extends State<CameraViewScreen> {
                     Container(
                       width: 10,
                       height: 10,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accentTeal,
+                      decoration: BoxDecoration(
+                        color: ipAddress != null
+                            ? AppColors.accentTeal
+                            : AppColors.textSecondary,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'LIVE',
+                      ipAddress != null ? 'LIVE' : 'OFFLINE',
                       style: AppTextStyles.label.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -105,17 +109,14 @@ class _CameraViewScreenState extends State<CameraViewScreen> {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    // Placeholder camera feed
-                    Container(
-                      color: AppColors.cardDark,
-                      child: const Center(
-                        child: Icon(
-                          Icons.videocam,
-                          color: AppColors.textSecondary,
-                          size: 56,
-                        ),
-                      ),
-                    ),
+                    // Camera feed — MJPEG stream or offline placeholder
+                    ipAddress != null
+                        ? Image.network(
+                            'http://$ipAddress/stream',
+                            fit: BoxFit.cover,
+                            errorBuilder: (c, e, s) => _buildOfflinePlaceholder(),
+                          )
+                        : _buildOfflinePlaceholder(),
 
                     // ── Control Buttons (bottom overlay) ───
                     Positioned(
@@ -125,17 +126,14 @@ class _CameraViewScreenState extends State<CameraViewScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // Speaker
                           _ControlButton(
                             icon: Icons.volume_up_outlined,
                             onTap: () {},
                           ),
-                          // Microphone
                           _ControlButton(
                             icon: Icons.mic_none_outlined,
                             onTap: () {},
                           ),
-                          // Fullscreen
                           _ControlButton(
                             icon: Icons.fullscreen_outlined,
                             onTap: () {},
@@ -151,60 +149,86 @@ class _CameraViewScreenState extends State<CameraViewScreen> {
 
           const SizedBox(height: 24),
 
-          // ── Unknown Face Detected Warning ───────────────
-          if (_showWarning)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: GestureDetector(
-                onTap: () => Navigator.pushNamed(context, AppRouter.warning),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardLight,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.danger, width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
+          // ── Alert Button ─────────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GestureDetector(
+              onTap: () {
+                context.read<DeviceProvider>().triggerAlarm();
+                Navigator.pushNamed(context, AppRouter.warning);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.cardLight,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.danger, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.danger.withValues(alpha: 0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
                         color: AppColors.danger.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                        shape: BoxShape.circle,
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      // Face icon
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.danger.withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.face_retouching_off,
-                          color: AppColors.danger,
-                          size: 26,
-                        ),
+                      child: const Icon(
+                        Icons.face_retouching_off,
+                        color: AppColors.danger,
+                        size: 26,
                       ),
-                      const SizedBox(width: 16),
-                      Text(
-                        'Unknown Face Detected',
-                        style: AppTextStyles.h4.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                    ),
+                    const SizedBox(width: 16),
+                    Text(
+                      'Unknown Face Detected',
+                      style: AppTextStyles.h4.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
+          ),
 
           const Spacer(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildOfflinePlaceholder() {
+    return Container(
+      color: AppColors.cardDark,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.videocam_off,
+              color: AppColors.textSecondary,
+              size: 56,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Camera offline',
+              style: AppTextStyles.body1.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

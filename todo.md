@@ -1,7 +1,7 @@
 # 🏠 HomeSec – Progress Tracker
 > IDE: Google Antigravity · AI: Claude Sonnet/Opus 4.6
 > Strategy: UI/UX → Firebase → Python → Arduino (gate between each)
-> Updated: 2026-03-19
+> Updated: 2026-03-23
 
 ## ✅ LEGEND
 - [ ] Not started  [~] In progress  [x] Done  [!] Blocked
@@ -81,55 +81,63 @@
 ---
 ## TRACK B — FIREBASE (Phases 6–9)
 ### PHASE 6 — Firebase Setup & Models
-- [ ] 6.1 Create Firebase project (Auth, Firestore, Storage, Realtime DB, FCM)
-- [ ] 6.2 Add google-services.json + GoogleService-Info.plist
-- [ ] 6.3 pubspec.yaml — add Firebase packages
-- [ ] 6.4 Initialize Firebase in main.dart
-- [ ] 6.5 `lib/models/user_model.dart`
-- [ ] 6.6 `lib/models/face_model.dart`
-- [ ] 6.7 `lib/models/event_model.dart`
-- [ ] 6.8 `lib/models/recording_model.dart`
-- [ ] 6.9 `lib/models/snapshot_model.dart`
-- [ ] 6.10 `lib/models/device_model.dart`
-- [ ] 6.11 Firestore security rules
-- [ ] 6.12 Firebase Storage rules
-- [ ] 6.13 Firestore composite indexes (events:timestamp, faces:registeredAt)
+- [x] 6.1 Create Firebase project (Auth, Firestore, Storage, Realtime DB, FCM)
+- [x] 6.2 Add google-services.json + GoogleService-Info.plist
+- [x] 6.3 pubspec.yaml — add Firebase packages
+- [x] 6.4 Initialize Firebase in main.dart
+- [x] 6.5 `lib/models/user_model.dart`
+- [x] 6.6 `lib/models/face_model.dart`
+- [x] 6.7 `lib/models/event_model.dart`
+- [x] 6.8 `lib/models/recording_model.dart`
+- [x] 6.9 `lib/models/snapshot_model.dart`
+- [x] 6.10 `lib/models/device_model.dart`
+- [x] 6.11 Firestore security rules
+- [x] 6.12 Firebase Storage rules
+- [x] 6.13 Firestore composite indexes (events:timestamp, faces:registeredAt)
 
 ### PHASE 7 — Services & State Management
-- [ ] 7.1 `lib/services/auth_service.dart`
-- [ ] 7.2 `lib/services/firestore_service.dart`
-- [ ] 7.3 `lib/services/storage_service.dart`
-- [ ] 7.4 `lib/services/realtime_db_service.dart`
-- [ ] 7.5 `lib/services/fcm_service.dart`
-- [ ] 7.6 `lib/providers/auth_provider.dart`
-- [ ] 7.7 `lib/providers/device_provider.dart`
-- [ ] 7.8 `lib/providers/face_provider.dart`
-- [ ] 7.9 `lib/providers/event_provider.dart`
-- [ ] 7.10 `lib/providers/recording_provider.dart`
-- [ ] 7.11 Wire MultiProvider in main.dart
+- [x] 7.1 `lib/services/auth_service.dart`
+- [x] 7.2 `lib/services/firestore_service.dart`
+- [x] 7.3 `lib/services/storage_service.dart`
+- [x] 7.4 `lib/services/realtime_db_service.dart`
+- [x] 7.5 `lib/services/fcm_service.dart`
+- [x] 7.6 `lib/providers/auth_provider.dart`
+- [x] 7.7 `lib/providers/device_provider.dart`
+- [x] 7.8 `lib/providers/face_provider.dart`
+- [x] 7.9 `lib/providers/event_provider.dart`
+- [x] 7.10 `lib/providers/recording_provider.dart`
+- [x] 7.11 Wire MultiProvider in main.dart
 
 ### PHASE 8 — Wire Firebase Into Every Screen
-- [ ] 8.1 Login → authService.signInWithEmail() + Google
-- [ ] 8.2 Signup → authService.signUpWithEmail() + create Firestore user doc
-- [ ] 8.3 Forgot password → authService.sendPasswordReset()
-- [ ] 8.4 Auth state → auto-route on app open
-- [ ] 8.5 Home secureMode toggle → writes Realtime DB
-- [ ] 8.6 Notifications → eventProvider real-time stream
-- [ ] 8.7 Registered faces → faceProvider real-time stream
-- [ ] 8.8 Face registration → camera → Storage → Firestore
-- [ ] 8.9 Recordings → recordingProvider stream
-- [ ] 8.10 Snapshots → recordingProvider.snapshots stream
-- [ ] 8.11 Profile settings → Firestore + Storage update
-- [ ] 8.12 Change password → re-auth + updatePassword
-- [ ] 8.13 FCM setup → permission, token save, message handling
-- [ ] 8.14 FCM deep-link routing (unknown → warning, recognized → notifications)
-- [ ] 8.15 Role guard on admin screens
+- [x] 8.1 Login → authService.signInWithEmail() + Google
+- [x] 8.2 Signup → authService.signUpWithEmail() + create Firestore user doc
+- [x] 8.3 Forgot password → authService.sendPasswordReset()
+- [x] 8.4 Auth state → auto-route on app open
+- [x] 8.5 Home secureMode toggle → writes Realtime DB
+- [x] 8.6 Notifications → eventProvider real-time stream
+- [x] 8.7 Registered faces → faceProvider real-time stream
+- [x] 8.8 Face registration → camera → Storage → Firestore
+- [x] 8.9 Recordings → recordingProvider stream
+- [x] 8.10 Snapshots → recordingProvider.snapshots stream
+- [x] 8.11 Profile settings → Firestore + Storage update
+- [x] 8.12 Change password → re-auth + updatePassword
+- [x] 8.13 FCM setup → permission, token save, message handling
+- [x] 8.14 FCM deep-link routing (unknown → warning, recognized → notifications)
+- [x] 8.15 Role guard on admin screens
 
+### PHASE 9 — Cloud Functions (SKIPPED)
+- Requires Blaze plan (paid). Python service handles FCM notifications instead.
 
+### Post-Gate 2 Bug Fixes
+- [x] Fixed missing `databaseURL` in `firebase_options.dart`
+- [x] Fixed MainShell tab index mismatch (dynamic screen list)
+- [x] Deployed RTDB + Firestore security rules
+- [x] Created admin user doc in Firestore
+- [x] Created `INSTRUCTIONS.md` reference guide
 
 ---
 ## ✅ GATE 2 — FIREBASE COMPLETE
-- [ ] Gate 2 passed — date: ___________
+- [x] Gate 2 passed — date: 2026-03-23
 
 ---
 ## TRACK C — PYTHON FACE RECOGNITION (Phase 10)

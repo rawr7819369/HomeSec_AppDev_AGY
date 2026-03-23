@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
 import '../../widgets/common/homesec_logo.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/app_text_field.dart';
 import '../../utils/router.dart';
+import '../../providers/auth_provider.dart';
 
 /// Login screen — Stack layout: light top section + dark card sliding up from bottom.
 class LoginScreen extends StatefulWidget {
@@ -30,10 +32,42 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _onLogin() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      setState(() => _isLoading = false);
-      Navigator.pushReplacementNamed(context, AppRouter.home);
+    try {
+      await context.read<AuthProvider>().login(
+        _emailCtrl.text.trim(),
+        _passCtrl.text,
+      );
+      if (mounted) Navigator.pushReplacementNamed(context, AppRouter.home);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _onGoogleSignIn() async {
+    setState(() => _isLoading = true);
+    try {
+      await context.read<AuthProvider>().loginWithGoogle();
+      if (mounted) Navigator.pushReplacementNamed(context, AppRouter.home);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -211,9 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     // Google button
                     Center(
                       child: InkWell(
-                        onTap: () {
-                          // TODO: implement Google sign-in (Phase 8)
-                        },
+                        onTap: _isLoading ? null : _onGoogleSignIn,
                         borderRadius: BorderRadius.circular(28),
                         child: Container(
                           width: 52,

@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
-import '../../constants/mock_data.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/event_provider.dart';
 import 'home_screen.dart';
 import '../admin/registered_faces_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../profile/profile_screen.dart';
 
 /// App Shell — 4-tab BottomNavigationBar with IndexedStack.
-/// Dark navy AppBar with avatar + greeting.
-/// Matches Figma: Home / Registered / Events / Me
+/// Dark navy AppBar with avatar + greeting from AuthProvider.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -21,23 +22,29 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
-  // Mock admin flag for Track A
-  final bool _isAdmin = true;
-
-  // Mock unread events count
-  final int _unreadCount = 3;
-
-  final List<Widget> _screens = const [
-    HomeScreen(),
-    RegisteredFacesScreen(),
-    NotificationsScreen(),
-    ProfileScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+    final eventProvider = context.watch<EventProvider>();
+    final user = authProvider.currentUser;
+    final isAdmin = authProvider.isAdmin;
+    final unreadCount = eventProvider.unreadCount;
+
+    // Build screens list dynamically so the indices match the bottom nav items
+    final List<Widget> screens = [
+      const HomeScreen(),
+      if (isAdmin) const RegisteredFacesScreen(),
+      const NotificationsScreen(),
+      const ProfileScreen(),
+    ];
+
+    // Clamp index to prevent out-of-bounds after role changes
+    if (_currentIndex >= screens.length) {
+      _currentIndex = 0;
+    }
+
     return Scaffold(
-      // ── AppBar: dark navy, avatar + greeting + hamburger ──
+      // ── AppBar: dark navy, avatar + greeting ──
       appBar: AppBar(
         backgroundColor: AppColors.primaryDark,
         elevation: 0,
@@ -54,18 +61,26 @@ class _MainShellState extends State<MainShell> {
                 border: Border.all(color: AppColors.accentTeal, width: 2),
               ),
               child: ClipOval(
-                child: CachedNetworkImage(
-                  imageUrl: MockData.mockAvatarUrl,
-                  placeholder: (ctx, url) => Container(
-                    color: AppColors.cardDark,
-                    child: const Icon(Icons.person, color: AppColors.textSecondary),
-                  ),
-                  errorWidget: (ctx, url, err) => Container(
-                    color: AppColors.cardDark,
-                    child: const Icon(Icons.person, color: AppColors.textSecondary),
-                  ),
-                  fit: BoxFit.cover,
-                ),
+                child: user?.photoUrl != null
+                    ? CachedNetworkImage(
+                        imageUrl: user!.photoUrl!,
+                        placeholder: (ctx, url) => Container(
+                          color: AppColors.cardDark,
+                          child: const Icon(Icons.person,
+                              color: AppColors.textSecondary),
+                        ),
+                        errorWidget: (ctx, url, err) => Container(
+                          color: AppColors.cardDark,
+                          child: const Icon(Icons.person,
+                              color: AppColors.textSecondary),
+                        ),
+                        fit: BoxFit.cover,
+                      )
+                    : Container(
+                        color: AppColors.cardDark,
+                        child: const Icon(Icons.person,
+                            color: AppColors.textSecondary),
+                      ),
               ),
             ),
             const SizedBox(width: 12),
@@ -75,11 +90,11 @@ class _MainShellState extends State<MainShell> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Hello, ${MockData.mockUserName}',
+                  'Hello, ${user?.name ?? 'User'}',
                   style: AppTextStyles.h4Dark,
                 ),
                 Text(
-                  MockData.mockUserRole == 'admin' ? 'Admin' : 'User',
+                  isAdmin ? 'Admin' : 'User',
                   style: AppTextStyles.captionDark.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -90,7 +105,8 @@ class _MainShellState extends State<MainShell> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.menu, color: AppColors.textOnDark, size: 28),
+            icon:
+                const Icon(Icons.menu, color: AppColors.textOnDark, size: 28),
             onPressed: () {
               // TODO: open drawer or settings menu
             },
@@ -102,7 +118,7 @@ class _MainShellState extends State<MainShell> {
       // ── Body: IndexedStack keeps tab state alive ──
       body: IndexedStack(
         index: _currentIndex,
-        children: _screens,
+        children: screens,
       ),
 
       // ── Bottom Navigation Bar ──
@@ -122,7 +138,7 @@ class _MainShellState extends State<MainShell> {
             label: 'Home',
           ),
           // Registered — only visible if admin
-          if (_isAdmin)
+          if (isAdmin)
             const BottomNavigationBarItem(
               icon: Icon(Icons.people_outline),
               activeIcon: Icon(Icons.people),
@@ -131,18 +147,18 @@ class _MainShellState extends State<MainShell> {
           // Events with unread badge
           BottomNavigationBarItem(
             icon: Badge(
-              isLabelVisible: _unreadCount > 0,
+              isLabelVisible: unreadCount > 0,
               label: Text(
-                _unreadCount.toString(),
+                unreadCount.toString(),
                 style: const TextStyle(fontSize: 10, color: Colors.white),
               ),
               backgroundColor: AppColors.danger,
               child: const Icon(Icons.notifications_outlined),
             ),
             activeIcon: Badge(
-              isLabelVisible: _unreadCount > 0,
+              isLabelVisible: unreadCount > 0,
               label: Text(
-                _unreadCount.toString(),
+                unreadCount.toString(),
                 style: const TextStyle(fontSize: 10, color: Colors.white),
               ),
               backgroundColor: AppColors.danger,

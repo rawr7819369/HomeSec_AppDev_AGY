@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
 import '../../widgets/common/app_button.dart';
 import '../../widgets/common/app_text_field.dart';
 import '../../utils/router.dart';
+import '../../providers/auth_provider.dart';
 
 /// Sign Up screen — full dark navy background.
 class SignupScreen extends StatefulWidget {
@@ -31,10 +33,23 @@ class _SignupScreenState extends State<SignupScreen> {
   Future<void> _onSignup() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (mounted) {
-      setState(() => _isLoading = false);
-      Navigator.pushReplacementNamed(context, AppRouter.home);
+    try {
+      await context.read<AuthProvider>().signup(
+        _emailCtrl.text.trim(),
+        _passCtrl.text,
+      );
+      if (mounted) Navigator.pushReplacementNamed(context, AppRouter.home);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 

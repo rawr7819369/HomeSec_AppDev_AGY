@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
-import '../../constants/mock_data.dart';
+import '../../providers/auth_provider.dart';
 import '../../utils/router.dart';
 
 /// Profile Settings — Personal Info / Security / Account Management sections.
-/// Matches Figma: avatar in AppBar, grouped setting rows with chevrons.
+/// Uses AuthProvider for user data instead of mock data.
 class ProfileSettingsScreen extends StatelessWidget {
   const ProfileSettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final authProv = context.watch<AuthProvider>();
+    final user = authProv.currentUser;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -23,7 +27,13 @@ class ProfileSettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.only(right: 16),
             child: CircleAvatar(
               radius: 20,
-              backgroundImage: CachedNetworkImageProvider(MockData.mockAvatarUrl),
+              backgroundImage: user?.photoUrl != null
+                  ? CachedNetworkImageProvider(user!.photoUrl!)
+                  : null,
+              backgroundColor: AppColors.cardDark,
+              child: user?.photoUrl == null
+                  ? const Icon(Icons.person, color: AppColors.textSecondary)
+                  : null,
             ),
           ),
         ],
@@ -37,9 +47,9 @@ class ProfileSettingsScreen extends StatelessWidget {
             Text('Personal Info', style: AppTextStyles.h3),
             const SizedBox(height: 8),
             _SettingsGroup(children: [
-              _SettingsRow(label: 'Name', value: 'Hello, ${MockData.mockUserName}'),
-              _SettingsRow(label: 'Email', value: MockData.mockUserEmail),
-              _SettingsRow(label: 'Phone', value: '(301) 936-1770'),
+              _SettingsRow(label: 'Name', value: user?.name ?? 'User'),
+              _SettingsRow(label: 'Email', value: user?.email ?? ''),
+              _SettingsRow(label: 'Phone', value: user?.phone ?? '—'),
             ]),
             const SizedBox(height: 20),
 
@@ -49,11 +59,13 @@ class ProfileSettingsScreen extends StatelessWidget {
             _SettingsGroup(children: [
               _SettingsRow(
                 label: 'Password',
-                value: 'Password',
-                onTap: () => Navigator.pushNamed(context, AppRouter.changePassword),
+                value: '••••••••',
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRouter.changePassword),
               ),
               _SettingsRow(label: 'Face ID', value: 'Face ID'),
-              _SettingsRow(label: 'Two-Factor Authentication', value: 'On'),
+              _SettingsRow(
+                  label: 'Two-Factor Authentication', value: 'On'),
             ]),
             const SizedBox(height: 20),
 
@@ -88,7 +100,10 @@ class _SettingsGroup extends StatelessWidget {
             children: [
               children[i],
               if (i < children.length - 1)
-                Divider(height: 1, color: AppColors.borderDefault.withValues(alpha: 0.5)),
+                Divider(
+                    height: 1,
+                    color:
+                        AppColors.borderDefault.withValues(alpha: 0.5)),
             ],
           );
         }),
@@ -109,16 +124,22 @@ class _SettingsRow extends StatelessWidget {
     return InkWell(
       onTap: onTap ?? () {},
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(
           children: [
             Expanded(
-              child: Text(label, style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.w500)),
+              child: Text(label,
+                  style: AppTextStyles.body1
+                      .copyWith(fontWeight: FontWeight.w500)),
             ),
             if (value != null)
-              Text(value!, style: AppTextStyles.body2.copyWith(color: AppColors.textSecondary)),
+              Text(value!,
+                  style: AppTextStyles.body2
+                      .copyWith(color: AppColors.textSecondary)),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary, size: 20),
+            const Icon(Icons.chevron_right,
+                color: AppColors.textSecondary, size: 20),
           ],
         ),
       ),

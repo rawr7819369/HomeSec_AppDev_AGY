@@ -1,15 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_text_styles.dart';
-import '../../constants/mock_data.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/recording_provider.dart';
+import '../../widgets/common/shimmer_list_tile.dart';
+import '../../widgets/common/empty_state_widget.dart';
 
-/// Recordings Screen — list of camera recordings with thumbnail, title, time, duration.
-/// Matches Figma: Date/Camera filter chips + recording cards with play icon.
-class RecordingsScreen extends StatelessWidget {
+/// Recordings Screen — real-time list from RecordingProvider.
+class RecordingsScreen extends StatefulWidget {
   const RecordingsScreen({super.key});
 
   @override
+  State<RecordingsScreen> createState() => _RecordingsScreenState();
+}
+
+class _RecordingsScreenState extends State<RecordingsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Initialize recording streams for the current user
+    final uid = context.read<AuthProvider>().currentUser?.uid;
+    if (uid != null) {
+      context.read<RecordingProvider>().init(uid);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final recProv = context.watch<RecordingProvider>();
+
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -24,27 +45,46 @@ class RecordingsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
             child: Row(
               children: [
-                _FilterChip(label: 'Date', icon: Icons.keyboard_arrow_down),
+                _FilterChip(
+                    label: 'Date', icon: Icons.keyboard_arrow_down),
                 const SizedBox(width: 12),
-                _FilterChip(label: 'Camera', icon: Icons.keyboard_arrow_down),
+                _FilterChip(
+                    label: 'Camera', icon: Icons.keyboard_arrow_down),
               ],
             ),
           ),
           // ── Recordings list ───────────────────────────
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              itemCount: MockData.mockRecordings.length,
-              itemBuilder: (context, index) {
-                final rec = MockData.mockRecordings[index];
-                return _RecordingCard(
-                  title: rec['title'] as String,
-                  description: rec['description'] as String,
-                  time: rec['time'] as String,
-                  isNew: rec['isNew'] as bool,
-                );
-              },
-            ),
+            child: recProv.isLoading
+                ? ListView(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 8),
+                    children: List.generate(
+                        3, (_) => const ShimmerListTile()),
+                  )
+                : recProv.recordings.isEmpty
+                    ? const EmptyStateWidget(
+                        icon: Icons.videocam_off_outlined,
+                        title: 'No recordings yet',
+                        subtitle:
+                            'Camera recordings will appear here.',
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 8),
+                        itemCount: recProv.recordings.length,
+                        itemBuilder: (context, index) {
+                          final rec = recProv.recordings[index];
+                          return _RecordingCard(
+                            title: rec.description,
+                            description: rec.description,
+                            time: DateFormat('h:mm a')
+                                .format(rec.createdAt),
+                            duration: rec.formattedDuration,
+                            isNew: index == 0,
+                          );
+                        },
+                      ),
           ),
         ],
       ),
@@ -69,7 +109,9 @@ class _FilterChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: AppTextStyles.body2.copyWith(fontWeight: FontWeight.w500)),
+          Text(label,
+              style: AppTextStyles.body2
+                  .copyWith(fontWeight: FontWeight.w500)),
           const SizedBox(width: 4),
           Icon(icon, size: 18, color: AppColors.primaryDark),
         ],
@@ -82,12 +124,14 @@ class _RecordingCard extends StatelessWidget {
   final String title;
   final String description;
   final String time;
+  final String duration;
   final bool isNew;
 
   const _RecordingCard({
     required this.title,
     required this.description,
     required this.time,
+    required this.duration,
     required this.isNew,
   });
 
@@ -115,10 +159,12 @@ class _RecordingCard extends StatelessWidget {
               height: 100,
               decoration: const BoxDecoration(
                 color: AppColors.cardDark,
-                borderRadius: BorderRadius.horizontal(left: Radius.circular(16)),
+                borderRadius:
+                    BorderRadius.horizontal(left: Radius.circular(16)),
               ),
               child: const Center(
-                child: Icon(Icons.videocam, color: AppColors.textSecondary, size: 32),
+                child: Icon(Icons.videocam,
+                    color: AppColors.textSecondary, size: 32),
               ),
             ),
             // Info
@@ -133,7 +179,8 @@ class _RecordingCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             description,
-                            style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.w600),
+                            style: AppTextStyles.body1
+                                .copyWith(fontWeight: FontWeight.w600),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -157,9 +204,10 @@ class _RecordingCard extends StatelessWidget {
                     const SizedBox(height: 6),
                     Row(
                       children: [
-                        const Icon(Icons.play_circle_outline, size: 18, color: AppColors.primaryDark),
+                        const Icon(Icons.play_circle_outline,
+                            size: 18, color: AppColors.primaryDark),
                         const SizedBox(width: 4),
-                        Text('0:30', style: AppTextStyles.caption),
+                        Text(duration, style: AppTextStyles.caption),
                       ],
                     ),
                   ],
